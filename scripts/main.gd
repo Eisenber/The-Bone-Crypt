@@ -8,8 +8,7 @@ var player: CharacterBody2D
 func _ready() -> void:
 	assert(player_scene != null, "player_scene must be assigned in the editor")
 	_spawn_player()
-	# WaveManager will be added in Task 8; call will be:
-	# WaveManager.start_wave(1)
+	WaveManager.start_wave(1)
 
 func _spawn_player() -> void:
 	var spawn_pos := Vector2.ZERO  # 房间坐标系中心

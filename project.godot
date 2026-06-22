@@ -58,3 +58,4 @@ pause={
 [autoload]
 
 GameManager="*res://scripts/systems/game_manager.gd"
+WaveManager="*res://scripts/systems/wave_manager.gd"
