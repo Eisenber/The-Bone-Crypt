@@ -1,4 +1,4 @@
-[gd_scene load_steps=10 format=3 uid="uid://cmain0000000000"]
+[gd_scene load_steps=8 format=3 uid="uid://cmain0000000000"]
 
 [ext_resource type="Script" path="res://scripts/main.gd" id="1"]
 [ext_resource type="PackedScene" uid="uid://chud00000000000" path="res://scenes/ui/hud.tscn" id="2"]
