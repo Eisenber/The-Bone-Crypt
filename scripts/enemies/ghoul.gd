@@ -51,8 +51,8 @@ func _drop_bone_fragment() -> void:
 	fragment.global_position = global_position
 	get_tree().current_scene.add_child(fragment)
 
-	# 2 秒后自动消失
-	var tween := create_tween()
+	# tween 必须挂在 fragment 上，因为 ghoul 即将被 queue_free
+	var tween := fragment.create_tween()
 	tween.tween_property(fragment, "modulate:a", 0.0, 2.0)
 	tween.finished.connect(fragment.queue_free)
 
