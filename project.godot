@@ -59,3 +59,4 @@ pause={
 
 GameManager="*res://scripts/systems/game_manager.gd"
 WaveManager="*res://scripts/systems/wave_manager.gd"
+UpgradeManager="*res://scripts/systems/upgrade_manager.gd"
