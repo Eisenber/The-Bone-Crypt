@@ -1,4 +1,4 @@
-[gd_scene load_steps=7 format=3 uid="uid://cmain0000000000"]
+[gd_scene load_steps=6 format=3 uid="uid://cmain0000000000"]
 
 [ext_resource type="Script" path="res://scripts/main.gd" id="1"]
 
@@ -7,9 +7,6 @@ size = Vector2(1920, 32)
 
 [sub_resource type="RectangleShape2D" id="wall_vertical"]
 size = Vector2(32, 1080)
-
-[sub_resource type="CircleShape2D" id="player_shape"]
-radius = 16.0
 
 [node name="Main" type="Node2D"]
 script = ExtResource("1")
