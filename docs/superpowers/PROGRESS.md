@@ -1,7 +1,8 @@
 # 白骨地宫 — 开发进度
 
-**最后更新：** 2026-06-22
+**最后更新：** 2026-06-22（第二轮会话）
 **当前分支：** master
+**Godot 版本：** 4.6
 **开发模式：** 子代理驱动（superpowers:subagent-driven-development）
 
 ---
@@ -20,20 +21,50 @@
 | Task 8: WaveManager Autoload | ✅ 完成 | `915565a` |
 | Task 9: UpgradeManager Autoload | ✅ 完成 | `f8f14dd` |
 | Task 10: 升级选择 UI | ✅ 完成 | `8d6de3c` |
-| Task 11: HUD | ✅ 完成 | `75f9f3e` |
+| Task 11: HUD | ✅ 完成（含 Godot 4.6 兼容修复） | `12d8c2d` |
 | Task 12: 暂停菜单 | ✅ 完成 | `19acbbd` |
-| Task 13: 胜利/失败画面 | ✅ 完成 | `19acbbd` |
+| Task 13: 胜利/失败画面 | ✅ 完成（含 Godot 4.6 兼容修复） | `12d8c2d` |
 | Task 14: 主场景集成 | ✅ 完成 | `670f89d` |
 | Task 15: 平衡调整 | ✅ 初始值设定 | — |
 
-### 审查记录
+---
 
-- Task 2 审查（Spec ✅ + Quality ✅）：GameManager 增加了同状态守卫、next_wave 边界检查、reset_game 信号正确触发、简化 paused 逻辑
-- Task 3 审查（Spec ✅ + Quality ✅）：Player 添加了 hp_changed 信号、死亡状态守卫、伤害验证、_set_hp 辅助方法
-- Task 4 审查（Spec ✅）：移除 main.tscn 中未使用的 sub_resource
-- Task 5 审查（Spec ✅）：移除 projectile.gd 中的 has_method 守卫以匹配规格
-- Task 6 审查（Spec ✅ + Quality ✅）：auto_attack 添加了 null 守卫、fire_timer 空目标重置、范围边界修复
-- Task 7 审查（Quality ✅）：ghoul fragment tween 挂载点修复（fragment 自身而非 ghoul）
+## Godot 4.6 兼容性修复（2026-06-22 第二轮会话）
+
+在新会话中打开项目时，Godot 4.6 报告了两个错误，均已修复：
+
+### 错误 1：`variable type inferred from Variant` 
+
+**原因：** Godot 4.6 将类型警告视为错误。以下写法触发：
+- `var x: Array = []` — 无类型参数的 Array
+- `var x := dict.get("key", 0)` — `Dictionary.get()` 返回 Variant，`:=` 推断为 Variant
+
+**修复（`3a1df04`）：**
+| 文件 | 修改 |
+|------|------|
+| `scripts/projectile.gd:9` | `Array` → `Array[Node2D]` |
+| `scripts/systems/upgrade_manager.gd:5,53,54,61` | `Array` → `Array[Dictionary]`，`:=` 推断改为显式 `: int` |
+| `scripts/ui/upgrade_select.gd:4` | `Array` → `Array[Dictionary]`，`:=` 推断改为显式类型 |
+
+### 错误 2：`Invalid assignment of property 'text' on null instance`
+
+**原因：** HUD 和 GameOver 脚本中使用 `@onready var` 查找子节点，在 Godot 4.6 中变量为 null。
+
+**修复（`12d8c2d`）：**
+- `scripts/ui/hud.gd`：`@onready` → `get_node_or_null()` + `push_error()` 诊断
+- `scripts/ui/game_over.gd`：同上
+- `scenes/main.tscn`：修正 `load_steps` 从错误的 `10` 改为 `8`
+
+---
+
+## 审查记录
+
+- Task 2 审查（Spec ✅ + Quality ✅）：同状态守卫、next_wave 边界检查、reset_game 信号触发、简化 paused 逻辑
+- Task 3 审查（Spec ✅ + Quality ✅）：hp_changed 信号、死亡守卫、伤害验证、_set_hp 辅助方法
+- Task 4 审查（Spec ✅）：移除 main.tscn 未使用的 sub_resource
+- Task 5 审查（Spec ✅）：移除 projectile.gd has_method 守卫以匹配规格
+- Task 6 审查（Spec ✅ + Quality ✅）：null 守卫、fire_timer 空目标重置、范围边界修复
+- Task 7 审查（Quality ✅）：ghoul fragment tween 挂载到 fragment 自身而非 ghoul
 
 ---
 
@@ -41,7 +72,7 @@
 
 ```
 e:\demo\
-├── project.godot                          # Godot 项目配置 + 3 个 Autoload 注册
+├── project.godot                          # Godot 4.6 项目配置 + 3 个 Autoload
 ├── scenes/
 │   ├── main.tscn                          # 主场景（房间 + 墙壁 + 4 个 UI 层）
 │   ├── player.tscn                        # 玩家（CharacterBody2D + AutoAttack 子节点）
@@ -50,25 +81,25 @@ e:\demo\
 │   │   └── ghoul.tscn                     # 食尸鬼（含 HitBox Area2D）
 │   └── ui/
 │       ├── hud.tscn                       # HUD（HP 条 + 波次显示）
-│       ├── upgrade_select.tscn            # 升级选择面板（CanvasLayer）
+│       ├── upgrade_select.tscn            # 升级选择面板
 │       ├── pause_menu.tscn                # 暂停菜单
 │       └── game_over.tscn                 # 胜利/失败画面
 ├── scripts/
-│   ├── player.gd                          # 玩家移动 + HP 系统
-│   ├── main.gd                            # 主场景初始化（生成玩家 + 启动波次）
-│   ├── auto_attack.gd                     # 自动攻击组件（多骨刺齐射）
-│   ├── projectile.gd                      # 投射物行为（穿透 + 生命周期）
+│   ├── player.gd                          # 玩家移动 + HP（_set_hp 信号模式）
+│   ├── main.gd                            # 主场景初始化
+│   ├── auto_attack.gd                     # 自动攻击（null 守卫 + 定时器修正）
+│   ├── projectile.gd                      # 投射物（穿透 + 生命周期）
 │   ├── enemies/
-│   │   └── ghoul.gd                      # 食尸鬼 AI（追逐 + 精英变体）
+│   │   └── ghoul.gd                      # 食尸鬼 AI（Polygon2D 碎片掉落）
 │   ├── systems/
-│   │   ├── game_manager.gd               # Autoload - 游戏状态机
-│   │   ├── wave_manager.gd               # Autoload - 波次管理
-│   │   └── upgrade_manager.gd            # Autoload - 升级系统
+│   │   ├── game_manager.gd               # Autoload - 状态机（防御性编程）
+│   │   ├── wave_manager.gd               # Autoload - 波次生成
+│   │   └── upgrade_manager.gd            # Autoload - 5 种升级定义
 │   └── ui/
-│       ├── hud.gd                         # HUD 逻辑
-│       ├── upgrade_select.gd              # 升级选择逻辑
-│       ├── pause_menu.gd                  # 暂停逻辑
-│       └── game_over.gd                   # 结算逻辑
+│       ├── hud.gd                         # HUD（get_node_or_null 模式）
+│       ├── upgrade_select.gd              # 升级选择（空升级池兜底）
+│       ├── pause_menu.gd                  # 暂停（_input 监听 Esc/P）
+│       └── game_over.gd                   # 结算（get_node_or_null 模式）
 └── docs/
     └── superpowers/
         ├── specs/2026-06-22-bone-catacomb-design.md
@@ -78,34 +109,71 @@ e:\demo\
 
 ---
 
-## 未完成（后续迭代）
+## 关键设计决策
 
-- [ ] B2-B5 楼层
-- [ ] 骨蜘蛛、缝合怪、亡灵法师敌人
-- [ ] 颅骨炮 / 骨牢武器
-- [ ] 更多升级项（颅骨炮系、骨牢系、吸骨范围）
-- [ ] 音效 / 音乐
-- [ ] 美术资源替换（精灵图替代临时几何体）
-- [ ] 场景引用设置（PackedScene @export 需在编辑器中配置）
-- [ ] Playtest 平衡调整
-
----
-
-## 如何测试
-
-1. 在 Godot 4.x 编辑器中打开 `e:\demo\project.godot`
-2. 确保所有 @export PackedScene 引用已设置：
-   - `Main.player_scene` → `scenes/player.tscn`
-   - `AutoAttack.projectile_scene` → `scenes/projectile.tscn`
-   - `WaveManager.ghoul_scene` → `scenes/enemies/ghoul.tscn`
-3. 按 F5 运行
-4. 验证：WASD 移动、自动攻击、波次生成、升级选择、暂停、死亡/胜利
+| 决策 | 说明 |
+|------|------|
+| **hp_changed 信号** | Player 使用 `_set_hp()` 辅助方法统一管理 HP 变更，触发信号，避免 HUD 轮询 |
+| **clampf 而非 clampi** | HP 是 float 类型，使用 `clampf(value, 0, max_hp)` |
+| **Polygon2D 替代 ColorRect** | 碎片掉落用 Polygon2D（世界空间渲染），不用 ColorRect（屏幕空间，会错位） |
+| **Tween 挂载点** | fragment 的淡化 tween 必须挂在 fragment 自身，因为 ghoul 立即 queue_free |
+| **fire_timer 空目标重置** | 无敌人时仍重置计时器，防止每帧扫描 `get_nodes_in_group("enemies")` |
+| **change_state 同状态守卫** | `if current_state == new_state: return` 防止重复 emit 信号 |
+| **get_node_or_null + push_error** | UI 脚本用此模式替代 `@onready`，Godot 4.6 兼容性更好 |
 
 ---
 
-## Git 历史
+## 如果再次遇到 Godot 4.6 错误
+
+### 常见错误速查
+
+| 错误关键词 | 原因 | 修复方式 |
+|-----------|------|---------|
+| `variable type inferred from Variant` | `:=` 从 Variant 推断类型 | 改为显式类型声明 `: Type` |
+| `untyped Array/Dictionary` | `Array` 无类型参数 | 改为 `Array[Node2D]` / `Array[Dictionary]` |
+| `null instance` 访问属性 | `@onready` 变量为 null | 改用 `get_node_or_null()` + null 检查 |
+| `load_steps` 不匹配 | 手动编写的 tscn 计数错误 | 计数 = 1 + ext_resource 数 + sub_resource 数 |
+
+### 排查步骤
+
+1. 查看 Godot 编辑器底部的 **Output** 面板，`push_error()` 会打印具体节点路径
+2. 检查 `.tscn` 文件的 `[ext_resource]` 路径是否正确
+3. 检查 `load_steps` 是否等于 `1 + ext_resource 数量 + sub_resource 数量`
+4. 检查 `project.godot` → `config/features` 是否包含 `"4.6"`
+
+---
+
+## 如何继续开发
+
+### 在新窗口中继续
 
 ```
+继续执行白骨地宫项目，从 Godot 4.6 兼容性修复点继续
+```
+
+### 当前待办
+
+- [ ] 在 Godot 编辑器中配置 @export PackedScene 引用（见下方）
+- [ ] `Main.player_scene` → `res://scenes/player.tscn`
+- [ ] `AutoAttack.projectile_scene` → `res://scenes/projectile.tscn`  
+- [ ] `WaveManager.ghoul_scene` → `res://scenes/enemies/ghoul.tscn`
+- [ ] 按 F5 运行完整游戏循环测试
+- [ ] 根据手感调整平衡数值
+
+### 前置条件
+
+- Godot 4.6 编辑器已安装
+- 项目目录：`e:\demo`
+- 当前在 `master` 分支，共 21 个提交
+
+---
+
+## Git 历史（完整）
+
+```
+12d8c2d fix: replace @onready with get_node_or_null for Godot 4.6 compat
+3a1df04 fix: add explicit type annotations for Godot 4.6 compatibility
+b799005 docs: finalize progress tracking for MVP implementation
 670f89d feat: assemble main scene with all UI layers
 19acbbd feat: add pause menu and game over screens
 75f9f3e feat: add HUD with HP bar and wave counter
