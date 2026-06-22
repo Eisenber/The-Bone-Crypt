@@ -50,15 +50,15 @@ const UPGRADES: Array[Dictionary] = [
 	},
 ]
 
-func get_available_upgrades() -> Array:
-	var available: Array = []
+func get_available_upgrades() -> Array[Dictionary]:
+	var available: Array[Dictionary] = []
 	for def in UPGRADES:
-		var current_lv := upgrade_levels.get(def["id"], 0)
+		var current_lv: int = upgrade_levels.get(def["id"], 0)
 		if current_lv < def["max_level"]:
 			available.append(def)
 	return available
 
-func pick_random_upgrades(count: int = 3) -> Array:
+func pick_random_upgrades(count: int = 3) -> Array[Dictionary]:
 	var available := get_available_upgrades()
 	available.shuffle()
 	return available.slice(0, min(count, available.size()))
@@ -67,7 +67,7 @@ func get_level(upgrade_id: String) -> int:
 	return upgrade_levels.get(upgrade_id, 0)
 
 func apply_upgrade(upgrade_id: String, player: Node) -> void:
-	var current := upgrade_levels.get(upgrade_id, 0)
+	var current: int = upgrade_levels.get(upgrade_id, 0)
 	var def := _find_def(upgrade_id)
 	if def.is_empty() or current >= def["max_level"]:
 		return

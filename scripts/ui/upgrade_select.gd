@@ -1,7 +1,7 @@
 # scripts/ui/upgrade_select.gd
 extends CanvasLayer
 
-var selected_upgrades: Array = []
+var selected_upgrades: Array[Dictionary] = []
 var player: Node
 
 signal upgrade_chosen(upgrade_id: String)
@@ -34,8 +34,8 @@ func _create_cards() -> void:
 	for child in $Cards.get_children():
 		child.queue_free()
 
-	var card_width := 200
-	var card_spacing := 40
+	var card_width: int = 200
+	var card_spacing: int = 40
 	var count := selected_upgrades.size()
 	var start_x := -((count - 1) * (card_width + card_spacing)) / 2.0
 
@@ -44,7 +44,7 @@ func _create_cards() -> void:
 		var card := _build_card(def, i, start_x + i * (card_width + card_spacing))
 		$Cards.add_child(card)
 
-func _build_card(def: Dictionary, index: int, x_pos: float) -> Control:
+func _build_card(def: Dictionary, _index: int, x_pos: float) -> Control:
 	var card := Panel.new()
 	card.custom_minimum_size = Vector2(200, 280)
 	card.position = Vector2(x_pos + 960 - 100, 540 - 140)
@@ -70,7 +70,7 @@ func _build_card(def: Dictionary, index: int, x_pos: float) -> Control:
 	desc_label.autowrap_mode = TextServer.AUTOWRAP_WORD
 
 	var level_label := Label.new()
-	var current_lv := UpgradeManager.get_level(def["id"])
+	var current_lv: int = UpgradeManager.get_level(def["id"])
 	level_label.text = "Lv.%d / %d" % [current_lv, def["max_level"]]
 	level_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	level_label.add_theme_font_size_override("font_size", 12)

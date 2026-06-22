@@ -6,7 +6,7 @@ extends Area2D
 @export var pierce_count: int = 1  # 穿透数，每命中一个敌人 -1
 
 var direction: Vector2 = Vector2.RIGHT
-var enemies_hit: Array = []  # 已命中的敌人，防止重复命中
+var enemies_hit: Array[Node2D] = []  # 已命中的敌人，防止重复命中
 
 func _ready() -> void:
 	# 超出射程后自动销毁
