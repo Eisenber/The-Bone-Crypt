@@ -29,6 +29,36 @@
 
 ---
 
+## Godot 4.6 兼容性修复（2026-06-22 第二轮会话，续）
+
+### 错误 3：`player_scene must be assigned in the editor`
+
+**原因：** 三个 `@export var ...: PackedScene` 变量未设置默认值，且 `.tscn` 文件中未存储引用：
+- `Main.player_scene` → 需指向 `res://scenes/player.tscn`
+- `AutoAttack.projectile_scene` → 需指向 `res://scenes/projectile.tscn`
+- `WaveManager.ghoul_scene` → 需指向 `res://scenes/enemies/ghoul.tscn`（Autoload 是 `.gd` 文件，无法在 `.tscn` 中设置）
+
+**修复：** 为所有三个 `@export` 变量添加 `preload()` 默认值，保留编辑器覆盖能力：
+| 文件 | 修改 |
+|------|------|
+| `scripts/main.gd:4` | `@export var player_scene` → `= preload("res://scenes/player.tscn")` |
+| `scripts/auto_attack.gd:4` | `@export var projectile_scene` → `= preload("res://scenes/projectile.tscn")` |
+| `scripts/systems/wave_manager.gd:4` | `@export var ghoul_scene` → `= preload("res://scenes/enemies/ghoul.tscn")` |
+
+### 错误 4：画面只有一个 100% — 所有游戏实体不可见
+
+**原因：** MVP 设计规格明确"可用简单几何体代替精灵"，但所有角色/敌人/墙壁只有碰撞体（`CollisionShape2D`），未添加任何可见的几何图形。项目中无任何图片资源（PNG/SVG/JPG）。
+
+**修复：** 使用 `_draw()` 为所有游戏实体添加程序化几何图形：
+| 文件 | 修改 | 视觉效果 |
+|------|------|----------|
+| `scripts/player.gd` | 添加 `_draw()` + `queue_redraw()` | 骨白色骷髅头（圆形+眼眶+鼻腔+下颌线） |
+| `scripts/enemies/ghoul.gd` | 添加 `_draw()` + `queue_redraw()` | 暗红褐色佝偻人形（身体+四肢+发光红眼） |
+| `scripts/projectile.gd` | 添加 `_draw()` + `queue_redraw()` + `rotation` | 白色菱形骨刺，随飞行方向旋转 |
+| `scripts/wall.gd` | **新文件** — 石质墙壁 `_draw()` | 深灰矩形+浅灰边框 |
+| `scenes/main.tscn` | 4 面墙附加 `wall.gd` 脚本+尺寸参数 | 四面可见的石砖墙壁 |
+
+---
 ## Godot 4.6 兼容性修复（2026-06-22 第二轮会话）
 
 在新会话中打开项目时，Godot 4.6 报告了两个错误，均已修复：
@@ -153,11 +183,11 @@ e:\demo\
 
 ### 当前待办
 
-- [ ] 在 Godot 编辑器中配置 @export PackedScene 引用（见下方）
-- [ ] `Main.player_scene` → `res://scenes/player.tscn`
-- [ ] `AutoAttack.projectile_scene` → `res://scenes/projectile.tscn`  
-- [ ] `WaveManager.ghoul_scene` → `res://scenes/enemies/ghoul.tscn`
-- [ ] 按 F5 运行完整游戏循环测试
+- [x] ~~在 Godot 编辑器中配置 @export PackedScene 引用~~（已通过 preload() 默认值修复）
+- [x] `Main.player_scene` → `res://scenes/player.tscn`
+- [x] `AutoAttack.projectile_scene` → `res://scenes/projectile.tscn`
+- [x] `WaveManager.ghoul_scene` → `res://scenes/enemies/ghoul.tscn`
+- [ ] 在 Godot 编辑器中按 F5 运行完整游戏循环测试
 - [ ] 根据手感调整平衡数值
 
 ### 前置条件

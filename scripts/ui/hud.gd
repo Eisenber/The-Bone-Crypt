@@ -1,6 +1,8 @@
 # scripts/ui/hud.gd
 extends CanvasLayer
 
+const HP_FILL := preload("res://assets/ui/hp_bar_fill.png")
+
 var hp_bar: ProgressBar
 var hp_label: Label
 var wave_label: Label
@@ -14,6 +16,16 @@ func _ready() -> void:
 
 	if not wave_label:
 		push_error("HUD: WaveLabel node not found at path 'WaveLabel'")
+
+	# 设置 HP 条填充纹理
+	if hp_bar:
+		var fill_style := StyleBoxTexture.new()
+		fill_style.texture = HP_FILL
+		fill_style.texture_margin_left = 2
+		fill_style.texture_margin_right = 2
+		fill_style.texture_margin_top = 2
+		fill_style.texture_margin_bottom = 2
+		hp_bar.add_theme_stylebox_override("fill", fill_style)
 
 	GameManager.wave_changed.connect(_update_wave_display)
 	_update_wave_display(GameManager.current_wave)

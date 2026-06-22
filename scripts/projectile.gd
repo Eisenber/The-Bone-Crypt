@@ -16,6 +16,7 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	global_position += direction * speed * delta
+	rotation = direction.angle()
 
 ## 设置追踪目标，计算发射方向
 func set_target(target: Node2D) -> void:

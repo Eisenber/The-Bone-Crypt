@@ -1,7 +1,7 @@
 # scripts/systems/wave_manager.gd
 extends Node
 
-@export var ghoul_scene: PackedScene
+@export var ghoul_scene: PackedScene = preload("res://scenes/enemies/ghoul.tscn")
 
 var enemies_alive: int = 0
 var wave_active: bool = false

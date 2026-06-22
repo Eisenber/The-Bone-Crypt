@@ -4,6 +4,8 @@ extends CanvasLayer
 var selected_upgrades: Array[Dictionary] = []
 var player: Node
 
+const CARD_BG := preload("res://assets/ui/card_bg.png")
+
 signal upgrade_chosen(upgrade_id: String)
 
 func _ready() -> void:
@@ -48,6 +50,15 @@ func _build_card(def: Dictionary, _index: int, x_pos: float) -> Control:
 	var card := Panel.new()
 	card.custom_minimum_size = Vector2(200, 280)
 	card.position = Vector2(x_pos + 960 - 100, 540 - 140)
+
+	# 设置卡片背景纹理
+	var stylebox := StyleBoxTexture.new()
+	stylebox.texture = CARD_BG
+	stylebox.texture_margin_left = 16
+	stylebox.texture_margin_right = 16
+	stylebox.texture_margin_top = 16
+	stylebox.texture_margin_bottom = 16
+	card.add_theme_stylebox_override("panel", stylebox)
 
 	var vbox := VBoxContainer.new()
 	vbox.set_anchors_preset(Control.PRESET_FULL_RECT)

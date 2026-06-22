@@ -42,16 +42,11 @@ func die() -> void:
 	queue_free()
 
 func _drop_bone_fragment() -> void:
-	# 掉落一个小的白色方形表示骨头碎片
-	var fragment := Polygon2D.new()
-	fragment.polygon = PackedVector2Array([
-		Vector2(-3, -3), Vector2(3, -3), Vector2(3, 3), Vector2(-3, 3)
-	])
-	fragment.color = Color(0.9, 0.85, 0.7)
+	var fragment := Sprite2D.new()
+	fragment.texture = preload("res://assets/sprites/bone_fragment.png")
 	fragment.global_position = global_position
 	get_tree().current_scene.add_child(fragment)
 
-	# tween 必须挂在 fragment 上，因为 ghoul 即将被 queue_free
 	var tween := fragment.create_tween()
 	tween.tween_property(fragment, "modulate:a", 0.0, 2.0)
 	tween.finished.connect(fragment.queue_free)

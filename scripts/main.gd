@@ -1,7 +1,7 @@
 # scripts/main.gd
 extends Node2D
 
-@export var player_scene: PackedScene
+@export var player_scene: PackedScene = preload("res://scenes/player.tscn")
 
 var player: CharacterBody2D
 

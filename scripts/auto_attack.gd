@@ -1,7 +1,7 @@
 # scripts/auto_attack.gd
 extends Node2D
 
-@export var projectile_scene: PackedScene
+@export var projectile_scene: PackedScene = preload("res://scenes/projectile.tscn")
 @export var fire_rate: float = 1.2      # 发射间隔（秒）
 @export var damage: float = 20.0
 @export var attack_range: float = 300.0
